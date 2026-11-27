@@ -87,11 +87,16 @@
   <section id="games">
     <div class="wrap">
       <div class="section-label">03 / SELECTED WORK</div><h2>ゲーム制作<span class="heading-count">(04)</span></h2>
-      <p class="lead">担当範囲と制作期間を各作品に書いています。</p>
+      <p class="lead" id="games-help">マウスホイールやスワイプで作品を切り替え、概要や制作内容をご覧いただけます。</p>
+      <div class="games-toolbar">
+        <span class="games-status" role="status" aria-live="polite" aria-atomic="true">01 / 04 — Crunchy Pixel</span>
+        <div class="games-controls" hidden><button type="button" class="games-prev" aria-controls="games-track" aria-label="前のゲームを見る">前の作品</button><button type="button" class="games-next" aria-controls="games-track" aria-label="次のゲームを見る">次の作品</button></div>
+      </div>
+      <div class="games-track" id="games-track" role="region" aria-label="ゲーム作品一覧" aria-describedby="games-help" tabindex="0">
 
-      <article class="project">
+      <article class="project" id="game-1" aria-labelledby="game-title-1">
         <div>
-          <h3>Crunchy Pixel</h3>
+          <h3 id="game-title-1">Crunchy Pixel</h3>
           <p class="en">Pixel parkour game ・ First-year project</p>
           <ul class="tags"><li>個人制作</li><li>約5か月</li><li>Unity</li><li>専門1年次</li></ul>
           <iframe referrerpolicy="strict-origin-when-cross-origin" loading="lazy" width="560" height="315" src="https://www.youtube.com/embed/nHdQ7H2ZnU0" title="Crunchy Pixel プレイ動画" frameborder="0"
@@ -99,15 +104,14 @@
           </iframe>
           <p class="video-fallback"><a href="https://www.youtube.com/watch?v=nHdQ7H2ZnU0" target="_blank" rel="noopener">YouTubeで見る ↗</a></p>
         </div>
-        <div>
-          <p>ジャンプで飛び回りながらビスケットを集める、シンプルなピクセルアートのパルクールゲームです。専門学校1年生のときに個人で制作しました。</p>
-          <p class="links"><a href="https://drive.google.com/file/d/1g9Wl9PhRGreyvILxTFx9pR-hTib2Ls4m/view?usp=sharing" target="_blank" rel="noopener">ソースコード(Google Drive)</a></p>
+        <div class="project-description">
+          <h4>ゲームについて</h4><p>ジャンプで飛び回りながらビスケットを集める、ピクセルアートのパルクールゲームです。</p><h4>制作について</h4><p>専門学校1年次に、Unityを使用して約5か月かけて個人制作しました。</p><dl class="project-facts"><div><dt>エンジン</dt><dd>Unity</dd></div><div><dt>制作体制</dt><dd>個人制作</dd></div><div><dt>制作期間</dt><dd>約5か月</dd></div></dl><p class="links"><a href="https://drive.google.com/file/d/1g9Wl9PhRGreyvILxTFx9pR-hTib2Ls4m/view?usp=sharing" target="_blank" rel="noopener">ソースコード(Google Drive)</a></p>
         </div>
       </article>
 
-      <article class="project">
+      <article class="project" id="game-2" aria-labelledby="game-title-2">
         <div>
-          <h3>ノー・ドーン</h3>
+          <h3 id="game-title-2">ノー・ドーン</h3>
           <p class="en">Unity ・ No Dawn</p>
           <ul class="tags"><li>個人制作</li><li>約8か月</li><li>Unity</li><li>制作中</li></ul>
        <iframe referrerpolicy="strict-origin-when-cross-origin" loading="lazy" width="560" height="315" src="https://www.youtube.com/embed/3X-1d06Ikg0" title="ゲームのプレイ動画" frameborder="0" 
@@ -115,15 +119,14 @@
           </iframe>
           <p class="video-fallback"><a href="https://www.youtube.com/watch?v=3X-1d06Ikg0" target="_blank" rel="noopener">YouTubeで見る ↗</a></p>
         </div>
-        <div>
-          <p>往年のサバイバルホラーゲームです。</p>
-          <ul class="did"><li>学習しながらゲーム全体を制作中</li></ul>
+        <div class="project-description">
+          <h4>ゲームについて</h4><p>往年のサバイバルホラーゲームです。</p><h4>制作について</h4><p>Unityで学習を進めながら、ゲーム全体を個人で制作しています。</p><dl class="project-facts"><div><dt>エンジン</dt><dd>Unity</dd></div><div><dt>制作体制</dt><dd>個人制作</dd></div><div><dt>制作期間</dt><dd>約8か月</dd></div><div><dt>開発状況</dt><dd>制作中</dd></div></dl>
         </div>
       </article>
 
-      <article class="project">
+      <article class="project" id="game-3" aria-labelledby="game-title-3">
         <div>
-          <h3>ホラーゲーム</h3>
+          <h3 id="game-title-3">ホラーゲーム</h3>
           <p class="en">Unreal Engine ・ Team project</p>
           <ul class="tags"><li>6人チーム</li><li>約6か月</li><li>Unreal Engine</li></ul>
           <iframe referrerpolicy="strict-origin-when-cross-origin" loading="lazy" width="560" height="315" src="https://www.youtube.com/embed/2fUYO802Cfs" title="ゲームのプレイ動画" frameborder="0" 
@@ -131,15 +134,14 @@
           </iframe>
           <p class="video-fallback"><a href="https://www.youtube.com/watch?v=2fUYO802Cfs" target="_blank" rel="noopener">YouTubeで見る ↗</a></p>
         </div>
-        <div>
-          <p>アウトラスト風の調べる操作を備えたホラーゲームです。</p>
-          <ul class="did"><li>レベルデザイン</li><li>インタラクションツールを実装</li></ul>
+        <div class="project-description">
+          <h4>ゲームについて</h4><p>アウトラスト風の調べる操作を備えたホラーゲームです。</p><h4>担当したこと</h4><p>6人チームで約6か月かけて制作し、レベルデザインとインタラクションツールの実装を担当しました。</p><dl class="project-facts"><div><dt>エンジン</dt><dd>Unreal Engine</dd></div><div><dt>制作体制</dt><dd>6人チーム</dd></div><div><dt>制作期間</dt><dd>約6か月</dd></div><div><dt>担当</dt><dd>レベルデザイン・インタラクションツール</dd></div></dl>
         </div>
       </article>
 
-      <article class="project">
+      <article class="project" id="game-4" aria-labelledby="game-title-4">
         <div>
-          <h3>ボディカム風FPS</h3>
+          <h3 id="game-title-4">ボディカム風FPS</h3>
           <p class="en">Unreal Engine ・ Bodycam-style FPS</p>
           <ul class="tags"><li>Unreal Engine</li><li>個人制作</li><li>約6か月</li><li>制作中</li></ul>
           <iframe referrerpolicy="strict-origin-when-cross-origin" loading="lazy" width="560" height="315" src="https://www.youtube.com/embed/GnZ0wgow0Og" title="ゲームのプレイ動画" frameborder="0" 
@@ -147,11 +149,12 @@
           </iframe>
           <p class="video-fallback"><a href="https://www.youtube.com/watch?v=GnZ0wgow0Og" target="_blank" rel="noopener">YouTubeで見る ↗</a></p>
         </div>
-        <div>
-          <p>ボディカム視点のリアルな見た目を目指した、現在開発中のFPSです。</p>
+        <div class="project-description">
+          <h4>ゲームについて</h4><p>ボディカム視点のリアルな見た目を目指したFPSです。</p><h4>制作について</h4><p>Unreal Engineを使用して個人で制作しています。現在も開発を進めているプロジェクトです。</p><dl class="project-facts"><div><dt>エンジン</dt><dd>Unreal Engine</dd></div><div><dt>制作体制</dt><dd>個人制作</dd></div><div><dt>制作期間</dt><dd>約6か月</dd></div><div><dt>開発状況</dt><dd>制作中</dd></div></dl>
         </div>
       </article>
 
+      </div>
     </div>
   </section>
 

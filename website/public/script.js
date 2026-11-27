@@ -249,3 +249,212 @@ if (location.protocol === "file:") {
 
 
 
+
+
+// Pin the desktop game section and scrub horizontally using native vertical scroll.
+(() => {
+  const section = document.getElementById("games");
+  const track = document.getElementById("games-track");
+  if (!track) return;
+  const frame = section.querySelector(".wrap");
+  const slides = [...track.querySelectorAll(".project")];
+  const previous = document.querySelector(".games-prev");
+  const next = document.querySelector(".games-next");
+  const status = document.querySelector(".games-status");
+  const desktop = matchMedia("(min-width: 1000px) and (pointer: fine)");
+  let pinned = false;
+  let current = 0;
+  let start = 0;
+  let distance = 1;
+  let target = 0;
+  let animation = null;
+  let lastTime = 0;
+  let measuring = false;
+
+  const position = index => slides[index].offsetLeft - slides[0].offsetLeft;
+
+  function updateStatus() {
+    current = slides.reduce((best, slide, index) =>
+      Math.abs(position(index) - track.scrollLeft) <
+      Math.abs(position(best) - track.scrollLeft) ? index : best, 0);
+    previous.disabled = current === 0;
+    next.disabled = current === slides.length - 1;
+    const text = String(current + 1).padStart(2, "0") + " / " +
+      String(slides.length).padStart(2, "0") + " — " +
+      slides[current].querySelector("h3").textContent;
+    if (status.textContent !== text) status.textContent = text;
+  }
+
+  function animate(now) {
+    const elapsed = lastTime ? Math.min(64, now - lastTime) : 16;
+    lastTime = now;
+    // Immediate response, followed by a soft, frame-rate-independent settle.
+    const remaining = target - track.scrollLeft;
+    track.scrollLeft += remaining * (1 - Math.exp(-elapsed / 110));
+    updateStatus();
+    if (Math.abs(remaining) > .75) animation = requestAnimationFrame(animate);
+    else {
+      track.scrollLeft = target;
+      animation = null;
+      lastTime = 0;
+    }
+  }
+
+  function sync() {
+    if (!pinned || drag?.moved) return;
+    const progress = Math.max(0, Math.min(1, (scrollY - start) / distance));
+    target = progress * position(slides.length - 1);
+    if (animation === null) animation = requestAnimationFrame(animate);
+  }
+
+  function measure() {
+    if (measuring) return;
+    measuring = true;
+    if (animation !== null) cancelAnimationFrame(animation);
+    animation = null;
+    lastTime = 0;
+    section.classList.remove("games--pinned");
+    section.style.removeProperty("min-height");
+    pinned = desktop.matches && !reducedMotion.matches;
+    if (pinned) {
+      section.classList.add("games--pinned");
+      // Use rectangles instead: offset parents can differ for headings and frames.
+      const headingY = frame.querySelector("h2").getBoundingClientRect().top -
+        frame.getBoundingClientRect().top;
+      const pinTop = 20 - headingY;
+      section.style.setProperty("--games-pin-top", pinTop + "px");
+      // Never pin a frame whose lower content would become unreadable.
+      if (frame.offsetHeight + pinTop > innerHeight - 8) {
+        pinned = false;
+        section.classList.remove("games--pinned");
+      } else {
+        const padding = parseFloat(getComputedStyle(section).paddingTop);
+        distance = Math.max(720, innerHeight * .9) * (slides.length - 1);
+        start = section.getBoundingClientRect().top + scrollY + padding - pinTop;
+        section.style.minHeight = (padding + frame.offsetHeight + distance) + "px";
+      }
+    }
+    measuring = false;
+    if (pinned) {
+      target = Math.max(0, Math.min(1, (scrollY - start) / distance)) * position(slides.length - 1);
+      track.scrollLeft = target;
+    }
+    updateStatus();
+  }
+
+  function goTo(index) {
+    index = Math.max(0, Math.min(index, slides.length - 1));
+    if (pinned) {
+      window.scrollTo({ top: start + distance * index / (slides.length - 1), behavior: "smooth" });
+    } else {
+      track.scrollTo({ left: position(index), behavior: reducedMotion.matches ? "instant" : "smooth" });
+    }
+  }
+
+  previous.addEventListener("click", () => goTo(current - 1));
+  next.addEventListener("click", () => goTo(current + 1));
+  track.addEventListener("keydown", event => {
+    if (event.target !== track || event.altKey || event.ctrlKey || event.metaKey) return;
+    const destinations = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: slides.length - 1 };
+    if (event.key in destinations) {
+      event.preventDefault();
+      goTo(destinations[event.key]);
+    }
+  });
+  // Left-button dragging keeps links and controls usable until the pointer actually moves.
+  let drag = null;
+  let suppressClickUntil = 0;
+
+  function finishDrag(event) {
+    if (!drag || event.pointerId !== drag.id) return;
+    const released = drag;
+    const id = released.id;
+    if (released.moved) suppressClickUntil = performance.now() + 400;
+    drag = null;
+    if (track.hasPointerCapture(id)) track.releasePointerCapture(id);
+    track.classList.remove("is-dragging");
+    if (released.moved && event.type !== "pointercancel") {
+      const velocity = performance.now() - released.time < 100 ? released.velocity : 0;
+      const projected = track.scrollLeft + velocity * 180;
+      let index = slides.reduce((best, slide, candidate) =>
+        Math.abs(position(candidate) - projected) <
+        Math.abs(position(best) - projected) ? candidate : best, 0);
+      const displacement = track.scrollLeft - released.left;
+      const deliberateSwipe = Math.abs(displacement) > Math.min(100, track.clientWidth * .1);
+      if (index === released.index && (deliberateSwipe || Math.abs(velocity) > .45)) {
+        index += Math.sign(deliberateSwipe ? displacement : velocity);
+      }
+      goTo(index);
+    }
+  }
+
+  track.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || event.pointerType !== "mouse" ||
+        event.target.closest("a, button, input, textarea, select, iframe")) return;
+    drag = {
+      id: event.pointerId, x: event.clientX, left: track.scrollLeft,
+      index: current, moved: false, velocity: 0,
+      lastX: event.clientX, time: performance.now()
+    };
+  });
+  track.addEventListener("pointermove", event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    if (!(event.buttons & 1)) {
+      finishDrag(event);
+      return;
+    }
+    const movement = event.clientX - drag.x;
+    if (!drag.moved && Math.abs(movement) < 5) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      track.setPointerCapture(event.pointerId);
+      window.getSelection()?.removeAllRanges();
+    }
+    event.preventDefault();
+    track.classList.add("is-dragging");
+    if (animation !== null) cancelAnimationFrame(animation);
+    animation = null;
+    lastTime = 0;
+    const now = performance.now();
+    const elapsed = Math.max(8, now - drag.time);
+    const speed = (drag.lastX - event.clientX) * 1.65 / elapsed;
+    drag.velocity = elapsed > 100 ? speed : drag.velocity * .35 + speed * .65;
+    drag.lastX = event.clientX;
+    drag.time = now;
+    target = Math.max(0, Math.min(position(slides.length - 1), drag.left - movement * 1.65));
+    track.scrollLeft = target;
+    if (pinned) {
+      window.scrollTo({
+        top: start + distance * target / position(slides.length - 1),
+        behavior: "instant"
+      });
+    }
+    updateStatus();
+  });
+  window.addEventListener("pointerup", finishDrag);
+  track.addEventListener("pointercancel", finishDrag);
+  track.addEventListener("lostpointercapture", finishDrag);
+  track.addEventListener("click", event => {
+    if (performance.now() < suppressClickUntil) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+  track.addEventListener("dragstart", event => {
+    if (drag) event.preventDefault();
+  });
+
+  track.addEventListener("scroll", updateStatus, { passive: true });
+  window.addEventListener("scroll", sync, { passive: true });
+  window.addEventListener("resize", measure);
+  window.addEventListener("load", measure);
+  desktop.addEventListener("change", measure);
+  reducedMotion.addEventListener("change", measure);
+  // Image and font loading can change the pin position after initial layout.
+  new ResizeObserver(measure).observe(frame);
+  document.querySelectorAll("main img").forEach(image => image.addEventListener("load", measure, { once: true }));
+  document.fonts?.ready.then(measure);
+  document.querySelector(".games-controls").hidden = false;
+  measure();
+})();
+

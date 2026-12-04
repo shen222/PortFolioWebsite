@@ -195,7 +195,7 @@ if (location.protocol === "file:") {
     ".about > img", ".about .section-label", ".about h2", ".about > div > p", ".facts li",
     "section:not(#about) > .wrap > .section-label",
     "section:not(#about) > .wrap > h2", "section:not(#about) > .wrap > .lead",
-    ".project > div", ".skill-group h3", ".skill-list li", ".gallery img", ".site-footer .section-label",
+    ".skill-group h3", ".skill-list li", ".gallery img", ".site-footer .section-label",
     ".site-footer h2", ".site-footer .lead", ".site-footer .mail",
     '.site-footer a[href*="github"]', ".footer-bottom"
   ].join(", ");
@@ -251,210 +251,175 @@ if (location.protocol === "file:") {
 
 
 
-// Pin the desktop game section and scrub horizontally using native vertical scroll.
+
+// Picture-card carousel: select a project, then open its video and case details.
 (() => {
-  const section = document.getElementById("games");
-  const track = document.getElementById("games-track");
-  if (!track) return;
-  const frame = section.querySelector(".wrap");
-  const slides = [...track.querySelectorAll(".project")];
-  const previous = document.querySelector(".games-prev");
-  const next = document.querySelector(".games-next");
-  const status = document.querySelector(".games-status");
-  const desktop = matchMedia("(min-width: 1000px) and (pointer: fine)");
-  let pinned = false;
-  let current = 0;
-  let start = 0;
-  let distance = 1;
-  let target = 0;
-  let animation = null;
-  let lastTime = 0;
-  let measuring = false;
+  const deck = document.querySelector(".game-deck");
+  if (!deck) return;
+  const cards = [...deck.querySelectorAll(".game-card")];
+  const selectors = [...document.querySelectorAll("[data-select-game]")];
+  const detail = document.getElementById("game-detail");
+  const panels = [...detail.querySelectorAll("[data-detail-game]")];
+  const status = document.querySelector(".game-deck-status");
+  const titles = cards.map(card => card.querySelector(".game-card-title").textContent);
+  const slots = ["active", "next", "back", "previous"];
+  let selected = 0;
+  let gesture = null;
+  let ignoreClickUntil = 0;
 
-  const position = index => slides[index].offsetLeft - slides[0].offsetLeft;
-
-  function updateStatus() {
-    current = slides.reduce((best, slide, index) =>
-      Math.abs(position(index) - track.scrollLeft) <
-      Math.abs(position(best) - track.scrollLeft) ? index : best, 0);
-    previous.disabled = current === 0;
-    next.disabled = current === slides.length - 1;
-    const text = String(current + 1).padStart(2, "0") + " / " +
-      String(slides.length).padStart(2, "0") + " — " +
-      slides[current].querySelector("h3").textContent;
-    if (status.textContent !== text) status.textContent = text;
+  function select(index) {
+    selected = (index + cards.length) % cards.length;
+    cards.forEach((card, i) => {
+      card.dataset.slot = slots[(i - selected + cards.length) % cards.length];
+      card.setAttribute("aria-label", titles[i] + (i === selected ? "：動画と制作内容を見る" : "：選択する"));
+    });
+    selectors.forEach((button, i) => button.setAttribute("aria-pressed", String(i === selected)));
+    status.textContent = String(selected + 1).padStart(2, "0") + " / 04 — " + titles[selected];
   }
 
-  function animate(now) {
-    const elapsed = lastTime ? Math.min(64, now - lastTime) : 16;
-    lastTime = now;
-    // Immediate response, followed by a soft, frame-rate-independent settle.
-    const remaining = target - track.scrollLeft;
-    track.scrollLeft += remaining * (1 - Math.exp(-elapsed / 110));
-    updateStatus();
-    if (Math.abs(remaining) > .75) animation = requestAnimationFrame(animate);
-    else {
-      track.scrollLeft = target;
-      animation = null;
-      lastTime = 0;
-    }
+  function openDetail() {
+    panels.forEach((panel, i) => { panel.hidden = i !== selected; });
+    detail.setAttribute("aria-label", titles[selected] + "：動画と制作内容");
+    detail.showModal();
+    detail.scrollTop = 0;
   }
 
-  function sync() {
-    if (!pinned || drag?.moved) return;
-    const progress = Math.max(0, Math.min(1, (scrollY - start) / distance));
-    target = progress * position(slides.length - 1);
-    if (animation === null) animation = requestAnimationFrame(animate);
-  }
-
-  function measure() {
-    if (measuring) return;
-    measuring = true;
-    if (animation !== null) cancelAnimationFrame(animation);
-    animation = null;
-    lastTime = 0;
-    section.classList.remove("games--pinned");
-    section.style.removeProperty("min-height");
-    pinned = desktop.matches && !reducedMotion.matches;
-    if (pinned) {
-      section.classList.add("games--pinned");
-      // Use rectangles instead: offset parents can differ for headings and frames.
-      const headingY = frame.querySelector("h2").getBoundingClientRect().top -
-        frame.getBoundingClientRect().top;
-      const pinTop = 20 - headingY;
-      section.style.setProperty("--games-pin-top", pinTop + "px");
-      // Never pin a frame whose lower content would become unreadable.
-      if (frame.offsetHeight + pinTop > innerHeight - 8) {
-        pinned = false;
-        section.classList.remove("games--pinned");
-      } else {
-        const padding = parseFloat(getComputedStyle(section).paddingTop);
-        distance = Math.max(720, innerHeight * .9) * (slides.length - 1);
-        start = section.getBoundingClientRect().top + scrollY + padding - pinTop;
-        section.style.minHeight = (padding + frame.offsetHeight + distance) + "px";
-      }
-    }
-    measuring = false;
-    if (pinned) {
-      target = Math.max(0, Math.min(1, (scrollY - start) / distance)) * position(slides.length - 1);
-      track.scrollLeft = target;
-    }
-    updateStatus();
-  }
-
-  function goTo(index) {
-    index = Math.max(0, Math.min(index, slides.length - 1));
-    if (pinned) {
-      window.scrollTo({ top: start + distance * index / (slides.length - 1), behavior: "smooth" });
-    } else {
-      track.scrollTo({ left: position(index), behavior: reducedMotion.matches ? "instant" : "smooth" });
-    }
-  }
-
-  previous.addEventListener("click", () => goTo(current - 1));
-  next.addEventListener("click", () => goTo(current + 1));
-  track.addEventListener("keydown", event => {
-    if (event.target !== track || event.altKey || event.ctrlKey || event.metaKey) return;
-    const destinations = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: slides.length - 1 };
-    if (event.key in destinations) {
-      event.preventDefault();
-      goTo(destinations[event.key]);
-    }
+  cards.forEach((card, i) => card.addEventListener("click", () => {
+    if (performance.now() < ignoreClickUntil) return;
+    if (selected === i) openDetail();
+    else select(i);
+  }));
+  selectors.forEach((button, i) => button.addEventListener("click", () => select(i)));
+  document.getElementById("games").addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const index = { ArrowLeft: selected - 1, ArrowRight: selected + 1, Home: 0, End: cards.length - 1 }[event.key];
+    if (index === undefined) return;
+    event.preventDefault();
+    select(index);
+    selectors[selected].focus({ preventScroll: true });
   });
-  // Left-button dragging keeps links and controls usable until the pointer actually moves.
-  let drag = null;
-  let suppressClickUntil = 0;
 
-  function finishDrag(event) {
-    if (!drag || event.pointerId !== drag.id) return;
-    const released = drag;
-    const id = released.id;
-    if (released.moved) suppressClickUntil = performance.now() + 400;
-    drag = null;
-    if (track.hasPointerCapture(id)) track.releasePointerCapture(id);
-    track.classList.remove("is-dragging");
-    if (released.moved && event.type !== "pointercancel") {
-      const velocity = performance.now() - released.time < 100 ? released.velocity : 0;
-      const projected = track.scrollLeft + velocity * 180;
-      let index = slides.reduce((best, slide, candidate) =>
-        Math.abs(position(candidate) - projected) <
-        Math.abs(position(best) - projected) ? candidate : best, 0);
-      const displacement = track.scrollLeft - released.left;
-      const deliberateSwipe = Math.abs(displacement) > Math.min(100, track.clientWidth * .1);
-      if (index === released.index && (deliberateSwipe || Math.abs(velocity) > .45)) {
-        index += Math.sign(deliberateSwipe ? displacement : velocity);
-      }
-      goTo(index);
-    }
-  }
-
-  track.addEventListener("pointerdown", event => {
-    if (event.button !== 0 || event.pointerType !== "mouse" ||
-        event.target.closest("a, button, input, textarea, select, iframe")) return;
-    drag = {
-      id: event.pointerId, x: event.clientX, left: track.scrollLeft,
-      index: current, moved: false, velocity: 0,
-      lastX: event.clientX, time: performance.now()
-    };
+  deck.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
   });
-  track.addEventListener("pointermove", event => {
-    if (!drag || event.pointerId !== drag.id) return;
-    if (!(event.buttons & 1)) {
-      finishDrag(event);
+  deck.addEventListener("pointermove", event => {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    if (!gesture.moved && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+      gesture = null;
       return;
     }
-    const movement = event.clientX - drag.x;
-    if (!drag.moved && Math.abs(movement) < 5) return;
-    if (!drag.moved) {
-      drag.moved = true;
-      track.setPointerCapture(event.pointerId);
-      window.getSelection()?.removeAllRanges();
-    }
-    event.preventDefault();
-    track.classList.add("is-dragging");
-    if (animation !== null) cancelAnimationFrame(animation);
-    animation = null;
-    lastTime = 0;
-    const now = performance.now();
-    const elapsed = Math.max(8, now - drag.time);
-    const speed = (drag.lastX - event.clientX) * 1.65 / elapsed;
-    drag.velocity = elapsed > 100 ? speed : drag.velocity * .35 + speed * .65;
-    drag.lastX = event.clientX;
-    drag.time = now;
-    target = Math.max(0, Math.min(position(slides.length - 1), drag.left - movement * 1.65));
-    track.scrollLeft = target;
-    if (pinned) {
-      window.scrollTo({
-        top: start + distance * target / position(slides.length - 1),
-        behavior: "instant"
-      });
-    }
-    updateStatus();
-  });
-  window.addEventListener("pointerup", finishDrag);
-  track.addEventListener("pointercancel", finishDrag);
-  track.addEventListener("lostpointercapture", finishDrag);
-  track.addEventListener("click", event => {
-    if (performance.now() < suppressClickUntil) {
+    if (Math.abs(dx) > 10) {
+      gesture.moved = true;
+      if (!deck.hasPointerCapture(event.pointerId)) deck.setPointerCapture(event.pointerId);
       event.preventDefault();
-      event.stopPropagation();
     }
-  }, true);
-  track.addEventListener("dragstart", event => {
-    if (drag) event.preventDefault();
   });
-
-  track.addEventListener("scroll", updateStatus, { passive: true });
-  window.addEventListener("scroll", sync, { passive: true });
-  window.addEventListener("resize", measure);
-  window.addEventListener("load", measure);
-  desktop.addEventListener("change", measure);
-  reducedMotion.addEventListener("change", measure);
-  // Image and font loading can change the pin position after initial layout.
-  new ResizeObserver(measure).observe(frame);
-  document.querySelectorAll("main img").forEach(image => image.addEventListener("load", measure, { once: true }));
-  document.fonts?.ready.then(measure);
-  document.querySelector(".games-controls").hidden = false;
-  measure();
+  function release(event) {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const dx = event.clientX - gesture.x;
+    const moved = gesture.moved;
+    gesture = null;
+    if (deck.hasPointerCapture(event.pointerId)) deck.releasePointerCapture(event.pointerId);
+    if (moved) {
+      ignoreClickUntil = performance.now() + 400;
+      if (event.type === "pointerup" && Math.abs(dx) > 35) select(selected + (dx < 0 ? 1 : -1));
+    }
+  }
+  window.addEventListener("pointerup", release);
+  deck.addEventListener("pointercancel", release);
+  deck.addEventListener("lostpointercapture", release);
+  deck.addEventListener("dragstart", event => event.preventDefault());
+  detail.querySelector(".game-detail-close").addEventListener("click", () => detail.close());
+  detail.addEventListener("click", event => {
+    if (event.target !== detail) return;
+    const bounds = detail.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) detail.close();
+  });
+  detail.addEventListener("close", () => {
+    // Unload playback when closing, while retaining the user's original URLs.
+    panels.forEach(panel => panel.querySelectorAll("iframe").forEach(player => {
+      player.src = player.src;
+    }));
+  });
+  select(0);
 })();
 
+// Size the UI overview from its actual heading height, including wrapped text.
+(() => {
+  const section = document.getElementById("ui");
+  const gallery = section?.querySelector(".gallery");
+  if (!gallery) return;
+  let scheduled = false;
+  function fitOverview() {
+    scheduled = false;
+    const topSpace = gallery.getBoundingClientRect().top - section.getBoundingClientRect().top;
+    const bottomSpace = parseFloat(getComputedStyle(section).paddingBottom);
+    const gap = parseFloat(getComputedStyle(gallery).rowGap) || 0;
+    const available = document.documentElement.clientHeight - topSpace - bottomSpace - gap - 16;
+    // Keep small previews usable and allow natural section growth at high text zoom.
+    const cap = matchMedia("(max-width: 640px)").matches ? 210 : 280;
+    const height = Math.max(84, Math.min(cap, Math.floor(available / 2)));
+    if (gallery.style.getPropertyValue("--ui-preview-height") !== height + "px") {
+      gallery.style.setProperty("--ui-preview-height", height + "px");
+    }
+  }
+  function scheduleFit() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(fitOverview);
+  }
+  window.addEventListener("resize", scheduleFit, { passive: true });
+  new ResizeObserver(scheduleFit).observe(section.querySelector(".wrap"));
+  document.fonts?.ready.then(scheduleFit);
+  scheduleFit();
+})();
+
+// Keep the entire card collection and its picker inside the available section.
+(() => {
+  const section = document.getElementById("games");
+  const deck = section?.querySelector(".game-deck");
+  if (!deck) return;
+  const cards = [...deck.querySelectorAll(".game-card")];
+  const showcase = section.querySelector(".game-showcase");
+  const footer = section.querySelector(".game-deck-footer");
+  const intro = section.querySelector(".wrap");
+  let pending = false;
+  function fit() {
+    pending = false;
+    const viewport = document.documentElement.clientHeight;
+    const sectionStyle = getComputedStyle(section);
+    const showcaseStyle = getComputedStyle(showcase);
+    const reserved = parseFloat(sectionStyle.paddingTop) + parseFloat(sectionStyle.paddingBottom) +
+      intro.offsetHeight + parseFloat(showcaseStyle.paddingTop) +
+      parseFloat(showcaseStyle.paddingBottom) + footer.offsetHeight;
+    let imageHeight = Math.min(300, viewport * .32, cards[0].offsetWidth * .5625);
+    section.style.setProperty("--game-image-height", Math.round(imageHeight) + "px");
+    let cardHeight = Math.max(...cards.map(card => card.offsetHeight));
+    const top = parseFloat(getComputedStyle(cards[0]).top);
+    const overflow = reserved + cardHeight + top + 12 - viewport;
+    if (overflow > 0) {
+      imageHeight = Math.max(110, imageHeight - overflow);
+      section.style.setProperty("--game-image-height", Math.round(imageHeight) + "px");
+      cardHeight = Math.max(...cards.map(card => card.offsetHeight));
+    }
+    section.style.setProperty("--game-deck-height", Math.ceil(cardHeight + top + 12) + "px");
+  }
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(fit);
+  }
+  window.addEventListener("resize", schedule, { passive: true });
+  new ResizeObserver(schedule).observe(intro);
+  new ResizeObserver(schedule).observe(footer);
+  document.fonts?.ready.then(schedule);
+  cards.forEach(card => {
+    card.querySelector("img").addEventListener("load", schedule, { once: true });
+    new MutationObserver(schedule).observe(card, { attributes: true, attributeFilter: ["data-slot"] });
+  });
+  schedule();
+})();

@@ -39,14 +39,13 @@
 <main>
   <section id="about">
     <div class="wrap about">
-      <img src="Images/Sable%20ward.jpg" alt="シェナルのプロフィールイラスト" loading="lazy">
+      <img src="Images/profile-shenal.jpg" alt="リヤンゲ シェナル ナディジャのプロフィール写真" loading="lazy">
       <div>
         <div class="section-label">01 / ABOUT</div><h2>いつまでも忘れられないものを、<br>つくりたい。</h2>
         <p>ゲームを作ることが大好きで、「遊んだ人の心に深く残り、長く思い出してもらえるゲームを作りたい」と思い、ゲーム制作を学んでいます。UnityとUnreal Engineで、実装から調整までを経験しました。優れたUI/UXデザインをつくることが大好きで、見た目の美しさと使いやすさを大切にしています。</p>
         <ul class="facts">
           <li><b>学校</b><span>専門学校東京クールジャパン・アカデミー ゲームプログラム専攻(2027年3月卒業見込)</span></li>
           <li><b>使える環境</b><span>Unity、Unreal Engine、Web開発(フロント/バックエンド)</span></li>
-          <li><b>日本語</b><span>JLPT N3(2024年12月合格)、日本語での業務コミュニケーション可</span></li>
           <li><b>経験</b><span>マクドナルドでアルバイト(2024年〜)。トレーナー兼エリアリーダー</span></li>
           <li><b>趣味</b><span>バスケットボール(約11年),映画鑑賞</span></li>
         </ul>
@@ -84,76 +83,40 @@
       </div>
     </div>
   </section>
-  <section id="games">
+  <section id="games" aria-labelledby="games-title">
     <div class="wrap">
-      <div class="section-label">03 / SELECTED WORK</div><h2>ゲーム制作<span class="heading-count">(04)</span></h2>
-      <p class="lead" id="games-help">マウスホイールやスワイプで作品を切り替え、概要や制作内容をご覧いただけます。</p>
-      <div class="games-toolbar">
-        <span class="games-status" role="status" aria-live="polite" aria-atomic="true">01 / 04 — Crunchy Pixel</span>
-        <div class="games-controls" hidden><button type="button" class="games-prev" aria-controls="games-track" aria-label="前のゲームを見る">前の作品</button><button type="button" class="games-next" aria-controls="games-track" aria-label="次のゲームを見る">次の作品</button></div>
+      <div class="section-label">03 / SELECTED WORK</div>
+      <h2 id="games-title">ゲーム制作<span class="heading-count">(04)</span></h2>
+      <p class="lead">気になる作品を選んで、ゲームの世界と制作の裏側をご覧ください。</p>
+    </div>
+    <div class="game-showcase">
+      <div class="game-deck" aria-label="ゲーム作品のカルーセル">
+        <button type="button" class="game-card" data-game="0" data-slot="active" aria-label="Crunchy Pixel：動画と制作内容を見る">
+          <span class="game-card-image"><img src="https://i.ytimg.com/vi/nHdQ7H2ZnU0/hqdefault.jpg" alt="Crunchy Pixelのゲーム画面" loading="lazy" draggable="false"></span>
+          <span class="game-card-content"><span class="game-card-title">Crunchy Pixel</span><span class="game-card-subtitle">Pixel parkour game ・ First-year project</span><span class="game-card-summary">ジャンプで飛び回りながらビスケットを集める、ピクセルアートのパルクールゲームです。</span><span class="game-card-action">動画と制作内容を見る</span></span>
+        </button>
+        <button type="button" class="game-card" data-game="1" data-slot="next" aria-label="ノー・ドーン：選択する">
+          <span class="game-card-image"><img src="https://i.ytimg.com/vi/3X-1d06Ikg0/hqdefault.jpg" alt="ノー・ドーンのゲーム画面" loading="lazy" draggable="false"></span>
+          <span class="game-card-content"><span class="game-card-title">ノー・ドーン</span><span class="game-card-subtitle">Unity ・ No Dawn</span><span class="game-card-summary">往年のサバイバルホラーゲームです。</span><span class="game-card-action">動画と制作内容を見る</span></span>
+        </button>
+        <button type="button" class="game-card" data-game="2" data-slot="back" aria-label="ホラーゲーム：選択する">
+          <span class="game-card-image"><img src="https://i.ytimg.com/vi/2fUYO802Cfs/hqdefault.jpg" alt="ホラーゲームのゲーム画面" loading="lazy" draggable="false"></span>
+          <span class="game-card-content"><span class="game-card-title">ホラーゲーム</span><span class="game-card-subtitle">Unreal Engine ・ Team project</span><span class="game-card-summary">アウトラスト風の調べる操作を備えたホラーゲームです。</span><span class="game-card-action">動画と制作内容を見る</span></span>
+        </button>
+        <button type="button" class="game-card" data-game="3" data-slot="previous" aria-label="ボディカム風FPS：選択する">
+          <span class="game-card-image"><img src="https://i.ytimg.com/vi/GnZ0wgow0Og/hqdefault.jpg" alt="ボディカム風FPSのゲーム画面" loading="lazy" draggable="false"></span>
+          <span class="game-card-content"><span class="game-card-title">ボディカム風FPS</span><span class="game-card-subtitle">Unreal Engine ・ Bodycam-style FPS</span><span class="game-card-summary">ボディカム視点のリアルな見た目を目指したFPSです。</span><span class="game-card-action">動画と制作内容を見る</span></span>
+        </button>
       </div>
-      <div class="games-track" id="games-track" role="region" aria-label="ゲーム作品一覧" aria-describedby="games-help" tabindex="0">
-
-      <article class="project" id="game-1" aria-labelledby="game-title-1">
-        <div>
-          <h3 id="game-title-1">Crunchy Pixel</h3>
-          <p class="en">Pixel parkour game ・ First-year project</p>
-          <ul class="tags"><li>個人制作</li><li>約5か月</li><li>Unity</li><li>専門1年次</li></ul>
-          <iframe referrerpolicy="strict-origin-when-cross-origin" loading="lazy" width="560" height="315" src="https://www.youtube.com/embed/nHdQ7H2ZnU0" title="Crunchy Pixel プレイ動画" frameborder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen>
-          </iframe>
-          <p class="video-fallback"><a href="https://www.youtube.com/watch?v=nHdQ7H2ZnU0" target="_blank" rel="noopener">YouTubeで見る ↗</a></p>
-        </div>
-        <div class="project-description">
-          <h4>ゲームについて</h4><p>ジャンプで飛び回りながらビスケットを集める、ピクセルアートのパルクールゲームです。</p><h4>制作について</h4><p>専門学校1年次に、Unityを使用して約5か月かけて個人制作しました。</p><dl class="project-facts"><div><dt>エンジン</dt><dd>Unity</dd></div><div><dt>制作体制</dt><dd>個人制作</dd></div><div><dt>制作期間</dt><dd>約5か月</dd></div></dl><p class="links"><a href="https://drive.google.com/file/d/1g9Wl9PhRGreyvILxTFx9pR-hTib2Ls4m/view?usp=sharing" target="_blank" rel="noopener">ソースコード(Google Drive)</a></p>
-        </div>
-      </article>
-
-      <article class="project" id="game-2" aria-labelledby="game-title-2">
-        <div>
-          <h3 id="game-title-2">ノー・ドーン</h3>
-          <p class="en">Unity ・ No Dawn</p>
-          <ul class="tags"><li>個人制作</li><li>約8か月</li><li>Unity</li><li>制作中</li></ul>
-       <iframe referrerpolicy="strict-origin-when-cross-origin" loading="lazy" width="560" height="315" src="https://www.youtube.com/embed/3X-1d06Ikg0" title="ゲームのプレイ動画" frameborder="0" 
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen>
-          </iframe>
-          <p class="video-fallback"><a href="https://www.youtube.com/watch?v=3X-1d06Ikg0" target="_blank" rel="noopener">YouTubeで見る ↗</a></p>
-        </div>
-        <div class="project-description">
-          <h4>ゲームについて</h4><p>往年のサバイバルホラーゲームです。</p><h4>制作について</h4><p>Unityで学習を進めながら、ゲーム全体を個人で制作しています。</p><dl class="project-facts"><div><dt>エンジン</dt><dd>Unity</dd></div><div><dt>制作体制</dt><dd>個人制作</dd></div><div><dt>制作期間</dt><dd>約8か月</dd></div><div><dt>開発状況</dt><dd>制作中</dd></div></dl>
-        </div>
-      </article>
-
-      <article class="project" id="game-3" aria-labelledby="game-title-3">
-        <div>
-          <h3 id="game-title-3">ホラーゲーム</h3>
-          <p class="en">Unreal Engine ・ Team project</p>
-          <ul class="tags"><li>6人チーム</li><li>約6か月</li><li>Unreal Engine</li></ul>
-          <iframe referrerpolicy="strict-origin-when-cross-origin" loading="lazy" width="560" height="315" src="https://www.youtube.com/embed/2fUYO802Cfs" title="ゲームのプレイ動画" frameborder="0" 
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen>
-          </iframe>
-          <p class="video-fallback"><a href="https://www.youtube.com/watch?v=2fUYO802Cfs" target="_blank" rel="noopener">YouTubeで見る ↗</a></p>
-        </div>
-        <div class="project-description">
-          <h4>ゲームについて</h4><p>アウトラスト風の調べる操作を備えたホラーゲームです。</p><h4>担当したこと</h4><p>6人チームで約6か月かけて制作し、レベルデザインとインタラクションツールの実装を担当しました。</p><dl class="project-facts"><div><dt>エンジン</dt><dd>Unreal Engine</dd></div><div><dt>制作体制</dt><dd>6人チーム</dd></div><div><dt>制作期間</dt><dd>約6か月</dd></div><div><dt>担当</dt><dd>レベルデザイン・インタラクションツール</dd></div></dl>
-        </div>
-      </article>
-
-      <article class="project" id="game-4" aria-labelledby="game-title-4">
-        <div>
-          <h3 id="game-title-4">ボディカム風FPS</h3>
-          <p class="en">Unreal Engine ・ Bodycam-style FPS</p>
-          <ul class="tags"><li>Unreal Engine</li><li>個人制作</li><li>約6か月</li><li>制作中</li></ul>
-          <iframe referrerpolicy="strict-origin-when-cross-origin" loading="lazy" width="560" height="315" src="https://www.youtube.com/embed/GnZ0wgow0Og" title="ゲームのプレイ動画" frameborder="0" 
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen>
-          </iframe>
-          <p class="video-fallback"><a href="https://www.youtube.com/watch?v=GnZ0wgow0Og" target="_blank" rel="noopener">YouTubeで見る ↗</a></p>
-        </div>
-        <div class="project-description">
-          <h4>ゲームについて</h4><p>ボディカム視点のリアルな見た目を目指したFPSです。</p><h4>制作について</h4><p>Unreal Engineを使用して個人で制作しています。現在も開発を進めているプロジェクトです。</p><dl class="project-facts"><div><dt>エンジン</dt><dd>Unreal Engine</dd></div><div><dt>制作体制</dt><dd>個人制作</dd></div><div><dt>制作期間</dt><dd>約6か月</dd></div><div><dt>開発状況</dt><dd>制作中</dd></div></dl>
-        </div>
-      </article>
-
+      <div class="game-deck-footer">
+        <p class="game-deck-status" role="status" aria-live="polite">01 / 04 — Crunchy Pixel</p>
+        <nav class="game-picker" aria-label="ゲーム作品を選ぶ">
+          <button type="button" data-select-game="0" aria-pressed="true">Crunchy Pixel</button>
+          <button type="button" data-select-game="1" aria-pressed="false">ノー・ドーン</button>
+          <button type="button" data-select-game="2" aria-pressed="false">ホラーゲーム</button>
+          <button type="button" data-select-game="3" aria-pressed="false">ボディカム風FPS</button>
+        </nav>
+        <p class="game-deck-hint">カードをクリックして詳細を見る / ドラッグで切り替え</p>
       </div>
     </div>
   </section>
@@ -204,10 +167,75 @@
   </div>
 </footer>
 
+<dialog id="game-detail" aria-label="ゲームの動画と制作内容">
+  <div class="game-detail-toolbar"><span>PROJECT DETAILS</span><button type="button" class="game-detail-close" aria-label="ゲームの詳細を閉じる">閉じる ×</button></div>
+  <article class="project" data-detail-game="0" id="game-1" aria-labelledby="game-title-1">
+        <div class="project-aside project-overview"><h4>ゲームについて</h4><p>ジャンプで飛び回りながらビスケットを集める、ピクセルアートのパルクールゲームです。</p></div>
+<div class="project-center"><div class="project-media">
+          <iframe referrerpolicy="strict-origin-when-cross-origin" loading="lazy" width="560" height="315" src="https://www.youtube.com/embed/nHdQ7H2ZnU0" title="Crunchy Pixel プレイ動画" frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen>
+          </iframe>
+          <p class="video-fallback"><a href="https://www.youtube.com/watch?v=nHdQ7H2ZnU0" target="_blank" rel="noopener">YouTubeで見る ↗</a></p>
+        </div>
+<div class="project-heading">
+          <h3 id="game-title-1">Crunchy Pixel</h3>
+          <p class="en">Pixel parkour game ・ First-year project</p>
+          <ul class="tags"><li>個人制作</li><li>約5か月</li><li>Unity</li><li>専門1年次</li></ul>
+        </div></div>
+<div class="project-aside project-production"><h4>制作について</h4><p>専門学校1年次に、Unityを使用して約5か月かけて個人制作しました。</p><dl class="project-facts"><div><dt>エンジン</dt><dd>Unity</dd></div><div><dt>制作体制</dt><dd>個人制作</dd></div><div><dt>制作期間</dt><dd>約5か月</dd></div></dl><p class="links"><a href="https://drive.google.com/file/d/1g9Wl9PhRGreyvILxTFx9pR-hTib2Ls4m/view?usp=sharing" target="_blank" rel="noopener">ソースコード(Google Drive)</a></p></div>
+</article>
+<article class="project" data-detail-game="1" hidden id="game-2" aria-labelledby="game-title-2">
+        <div class="project-aside project-overview"><h4>ゲームについて</h4><p>往年のサバイバルホラーゲームです。</p></div>
+<div class="project-center"><div class="project-media">
+          <iframe referrerpolicy="strict-origin-when-cross-origin" loading="lazy" width="560" height="315" src="https://www.youtube.com/embed/3X-1d06Ikg0" title="ゲームのプレイ動画" frameborder="0" 
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen>
+          </iframe>
+          <p class="video-fallback"><a href="https://www.youtube.com/watch?v=3X-1d06Ikg0" target="_blank" rel="noopener">YouTubeで見る ↗</a></p>
+        </div>
+<div class="project-heading">
+          <h3 id="game-title-2">ノー・ドーン</h3>
+          <p class="en">Unity ・ No Dawn</p>
+          <ul class="tags"><li>個人制作</li><li>約8か月</li><li>Unity</li><li>制作中</li></ul>
+        </div></div>
+<div class="project-aside project-production"><h4>制作について</h4><p>Unityで学習を進めながら、ゲーム全体を個人で制作しています。</p><dl class="project-facts"><div><dt>エンジン</dt><dd>Unity</dd></div><div><dt>制作体制</dt><dd>個人制作</dd></div><div><dt>制作期間</dt><dd>約8か月</dd></div><div><dt>開発状況</dt><dd>制作中</dd></div></dl></div>
+</article>
+<article class="project" data-detail-game="2" hidden id="game-3" aria-labelledby="game-title-3">
+        <div class="project-aside project-overview"><h4>ゲームについて</h4><p>アウトラスト風の調べる操作を備えたホラーゲームです。</p></div>
+<div class="project-center"><div class="project-media">
+          <iframe referrerpolicy="strict-origin-when-cross-origin" loading="lazy" width="560" height="315" src="https://www.youtube.com/embed/2fUYO802Cfs" title="ゲームのプレイ動画" frameborder="0" 
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen>
+          </iframe>
+          <p class="video-fallback"><a href="https://www.youtube.com/watch?v=2fUYO802Cfs" target="_blank" rel="noopener">YouTubeで見る ↗</a></p>
+        </div>
+<div class="project-heading">
+          <h3 id="game-title-3">ホラーゲーム</h3>
+          <p class="en">Unreal Engine ・ Team project</p>
+          <ul class="tags"><li>6人チーム</li><li>約6か月</li><li>Unreal Engine</li></ul>
+        </div></div>
+<div class="project-aside project-production"><h4>担当したこと</h4><p>6人チームで約6か月かけて制作し、レベルデザインとインタラクションツールの実装を担当しました。</p><dl class="project-facts"><div><dt>エンジン</dt><dd>Unreal Engine</dd></div><div><dt>制作体制</dt><dd>6人チーム</dd></div><div><dt>制作期間</dt><dd>約6か月</dd></div><div><dt>担当</dt><dd>レベルデザイン・インタラクションツール</dd></div></dl></div>
+</article>
+<article class="project" data-detail-game="3" hidden id="game-4" aria-labelledby="game-title-4">
+        <div class="project-aside project-overview"><h4>ゲームについて</h4><p>ボディカム視点のリアルな見た目を目指したFPSです。</p></div>
+<div class="project-center"><div class="project-media">
+          <iframe referrerpolicy="strict-origin-when-cross-origin" loading="lazy" width="560" height="315" src="https://www.youtube.com/embed/GnZ0wgow0Og" title="ゲームのプレイ動画" frameborder="0" 
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen>
+          </iframe>
+          <p class="video-fallback"><a href="https://www.youtube.com/watch?v=GnZ0wgow0Og" target="_blank" rel="noopener">YouTubeで見る ↗</a></p>
+        </div>
+<div class="project-heading">
+          <h3 id="game-title-4">ボディカム風FPS</h3>
+          <p class="en">Unreal Engine ・ Bodycam-style FPS</p>
+          <ul class="tags"><li>Unreal Engine</li><li>個人制作</li><li>約6か月</li><li>制作中</li></ul>
+        </div></div>
+<div class="project-aside project-production"><h4>制作について</h4><p>Unreal Engineを使用して個人で制作しています。現在も開発を進めているプロジェクトです。</p><dl class="project-facts"><div><dt>エンジン</dt><dd>Unreal Engine</dd></div><div><dt>制作体制</dt><dd>個人制作</dd></div><div><dt>制作期間</dt><dd>約6か月</dd></div><div><dt>開発状況</dt><dd>制作中</dd></div></dl></div>
+</article>
+</dialog>
 <dialog id="zoom" aria-label="作品の拡大表示"><button class="close-zoom" aria-label="拡大表示を閉じる">CLOSE ×</button><img alt=""></dialog>
 <script src="script.js"></script>
 </body>
 </html>
+
+
 
 
 
